@@ -1,0 +1,415 @@
+// Prisma Schema for Request Management System
+// Database: SQLite (development) / PostgreSQL (production)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ORGANIZATION & CUSTOMER LIMITS
+// ==========================================
+
+model Organization {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  code            String    @unique // e.g. "BTC", "SEPAS"
+  domain          String?   // e.g. "btc-ag.com"
+  
+  // Settings
+  crEffortLimit   Float     @default(0) // 0 means no limit, otherwise threshold for auto-CR conversion
+  
+  users           User[]
+  tickets         Ticket[]
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// ==========================================
+// USER & AUTHENTICATION
+// ==========================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  avatar        String?
+  role          String    @default("CUSTOMER") // CUSTOMER, SERVICE_DESK, CONSULTANT, CSM, FREELANCER, ADMIN
+  
+  // Organization
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  
+  // Gamification
+  totalPoints   Int       @default(0)
+  level         Int       @default(1)
+  streak        Int       @default(0)
+  lastLoginAt   DateTime?
+  
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  createdTickets      Ticket[]            @relation("TicketCreator")
+  assignedTickets     Ticket[]            @relation("TicketAssignee")
+  ticketAssignments   TicketAssignment[]  @relation("TicketAssignments")
+  comments            TicketComment[]
+  badges              UserBadge[]
+  quests              UserQuest[]
+  points              PointTransaction[]
+  notifications       Notification[]
+}
+
+// UserRole values: CUSTOMER, SERVICE_DESK, CONSULTANT, CSM, FREELANCER, ADMIN
+
+// ==========================================
+// TICKET MANAGEMENT
+// ==========================================
+
+model Ticket {
+  id              String      @id @default(cuid())
+  ticketNumber    String      @unique
+  title           String
+  description     String
+  
+  // Relationships
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+
+  creatorId       String
+  creator         User        @relation("TicketCreator", fields: [creatorId], references: [id])
+  
+  assigneeId      String?
+  assignee        User?       @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  
+  categoryId      String
+  category        Category    @relation(fields: [categoryId], references: [id])
+  
+  callReasonId    String
+  callReason      CallReason  @relation(fields: [callReasonId], references: [id])
+  
+  contactTypeId   String
+  contactType     ContactType @relation(fields: [contactTypeId], references: [id])
+  
+  ticketTypeId    String
+  ticketType      TicketType  @relation(fields: [ticketTypeId], references: [id])
+  
+  priorityId      String
+  priority        Priority    @relation(fields: [priorityId], references: [id])
+  
+  statusId        String
+  status          Status      @relation(fields: [statusId], references: [id])
+  
+  // Dates
+  dueDate         DateTime?
+  resolvedAt      DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relations
+  comments        TicketComment[]
+  history         TicketHistory[]
+  assignments     TicketAssignment[]
+  
+  @@index([creatorId])
+  @@index([assigneeId])
+  @@index([statusId])
+  @@index([categoryId])
+  @@index([organizationId])
+}
+
+model TicketComment {
+  id          String   @id @default(cuid())
+  content     String
+  isInternal  Boolean  @default(false)
+  
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([ticketId])
+}
+
+model TicketHistory {
+  id          String   @id @default(cuid())
+  field       String
+  oldValue    String?
+  newValue    String?
+  
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  changedBy   String
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([ticketId])
+}
+
+// ==========================================
+// MULTI-ASSIGNEE / MULTI-CATEGORY ASSIGNMENTS
+// ==========================================
+
+model TicketAssignment {
+  id              String    @id @default(cuid())
+  
+  // Ticket being assigned
+  ticketId        String
+  ticket          Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  // Consultant assigned
+  assigneeId      String
+  assignee        User      @relation("TicketAssignments", fields: [assigneeId], references: [id])
+  
+  // Category/Module this consultant is responsible for
+  categoryId      String
+  category        Category  @relation("CategoryAssignments", fields: [categoryId], references: [id])
+  
+  // Effort tracking
+  effortHours     Int       @default(0)
+  effortMinutes   Int       @default(0)
+  effortNote      String?
+  
+  // Status of this specific assignment
+  status          String    @default("PENDING") // PENDING, WIP, COMPLETED
+  
+  // Points calculated based on effort
+  pointsAwarded   Int       @default(0)
+  
+  // Timestamps
+  assignedAt      DateTime  @default(now())
+  completedAt     DateTime?
+  updatedAt       DateTime  @updatedAt
+  
+  // Unique constraint: one consultant per category per ticket
+  @@unique([ticketId, assigneeId, categoryId])
+  @@index([ticketId])
+  @@index([assigneeId])
+  @@index([categoryId])
+}
+
+// ==========================================
+// TICKET CLASSIFICATIONS
+// ==========================================
+
+model Category {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  icon        String?
+  color       String       @default("#3b82f6")
+  isActive    Boolean      @default(true)
+  order       Int          @default(0)
+  
+  callReasons CallReason[]
+  tickets     Ticket[]
+  assignments TicketAssignment[] @relation("CategoryAssignments")
+  
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model CallReason {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean   @default(true)
+  order       Int       @default(0)
+  
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  
+  tickets     Ticket[]
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@unique([categoryId, name])
+}
+
+model ContactType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  
+  tickets     Ticket[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Ticket Types: Incident, Change Request
+model TicketType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  color       String   @default("#3b82f6")
+  slaHours    Int      @default(24)
+  
+  tickets     Ticket[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Statuses: Open, Assign To, WIP, Customer Action, Closed
+model Status {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  description String?
+  color       String   @default("#3b82f6")
+  order       Int      @default(0)
+  isClosed    Boolean  @default(false)
+  
+  tickets     Ticket[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Priority {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color       String   @default("#3b82f6")
+  order       Int      @default(0)
+  slaMultiplier Float  @default(1.0)
+  
+  tickets     Ticket[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ==========================================
+// GAMIFICATION
+// ==========================================
+
+model Badge {
+  id              String      @id @default(cuid())
+  name            String      @unique
+  description     String
+  icon            String
+  tier            String      @default("BRONZE") // BRONZE, SILVER, GOLD, PLATINUM, DIAMOND
+  category        String      @default("general")
+  pointsRequired  Int         @default(0)
+  
+  // Unlock conditions (stored as JSON string)
+  condition       String?
+  
+  userBadges      UserBadge[]
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+// BadgeTier values: BRONZE, SILVER, GOLD, PLATINUM, DIAMOND
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  
+  earnedAt  DateTime @default(now())
+  
+  @@unique([userId, badgeId])
+}
+
+model Quest {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  type        String      @default("DAILY") // DAILY, WEEKLY, MONTHLY, SPECIAL
+  
+  // Target and reward
+  targetCount Int         @default(1)
+  targetAction String     // e.g., "CREATE_TICKET", "RESOLVE_TICKET"
+  points      Int         @default(10)
+  
+  // Validity
+  isActive    Boolean     @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  
+  userQuests  UserQuest[]
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// QuestType values: DAILY, WEEKLY, MONTHLY, SPECIAL
+
+model UserQuest {
+  id          String    @id @default(cuid())
+  
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  questId     String
+  quest       Quest     @relation(fields: [questId], references: [id])
+  
+  progress    Int       @default(0)
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  
+  assignedAt  DateTime  @default(now())
+  
+  @@unique([userId, questId])
+}
+
+model PointTransaction {
+  id            String   @id @default(cuid())
+  
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  points        Int
+  reason        String
+  referenceType String?  // "TICKET", "QUEST", "BADGE", "STREAK"
+  referenceId   String?
+  
+  createdAt     DateTime @default(now())
+  
+  @@index([userId])
+}
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
+
+model Notification {
+  id          String   @id @default(cuid())
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        String   // "TICKET_UPDATE", "BADGE_EARNED", "QUEST_COMPLETE"
+  title       String
+  message     String
+  link        String?
+  isRead      Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([userId, isRead])
+}

@@ -1,0 +1,322 @@
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-hover) 50%, var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-lg);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Welcome Section */
+.welcomeSection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(168, 85, 247, 0.1));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-2xl);
+}
+
+.welcomeContent h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.welcomeContent p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Stats Section */
+.statsSection {
+    margin-bottom: 0.5rem;
+}
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+.statCard {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    transition: all var(--transition-fast);
+}
+
+.statCard:hover {
+    border-color: var(--primary-500);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.statCard.primary {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.15));
+    border-color: rgba(59, 130, 246, 0.3);
+}
+
+.statIcon {
+    font-size: 2rem;
+}
+
+.statInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.statValue {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.statLabel {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+}
+
+/* Content Grid */
+.contentGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+/* Ticket Stats */
+.ticketStats {
+    display: flex;
+    gap: 1rem;
+}
+
+.ticketStat {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-secondary);
+}
+
+.ticketStatIcon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+    font-size: 1.25rem;
+}
+
+.ticketStatIcon.open {
+    background: rgba(59, 130, 246, 0.15);
+}
+
+.ticketStatIcon.wip {
+    background: rgba(245, 158, 11, 0.15);
+}
+
+.ticketStatIcon.resolved {
+    background: rgba(16, 185, 129, 0.15);
+}
+
+.ticketStatInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.ticketStatValue {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.ticketStatLabel {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+/* Quest List */
+.questList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.questItem {
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-secondary);
+}
+
+.questHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.375rem;
+}
+
+.questName {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.questPoints {
+    font-size: 0.75rem;
+    color: var(--success-500);
+    font-weight: 500;
+}
+
+.questDesc {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+    margin: 0 0 0.75rem 0;
+}
+
+.questProgress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.questProgress .progress {
+    flex: 1;
+}
+
+.questCount {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* Quick Actions */
+.quickActions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.quickAction {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.quickAction:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--primary-500);
+    color: var(--text-primary);
+}
+
+.quickActionIcon {
+    font-size: 1.25rem;
+}
+
+/* Badge Grid */
+.badgeGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.badgeItem {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.badgeItem:hover {
+    background: var(--bg-tertiary);
+}
+
+.badgeItem.locked {
+    opacity: 0.5;
+}
+
+.badgeIcon {
+    font-size: 1.5rem;
+}
+
+.badgeName {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .contentGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcomeSection {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .statsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .ticketStats {
+        flex-direction: column;
+    }
+
+    .quickActions {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,326 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.header {
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.header p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.skeleton {
+    height: 60px;
+    background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-hover) 50%, var(--bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-lg);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Podium */
+.podium {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1.5rem;
+    padding: 2rem 0;
+}
+
+.podiumCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-2xl);
+    text-align: center;
+    min-width: 180px;
+    transition: all var(--transition-normal);
+}
+
+.podiumCard:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+}
+
+.podiumCard.gold {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 165, 0, 0.1));
+    border-color: rgba(255, 215, 0, 0.3);
+    order: 1;
+    padding-bottom: 3rem;
+}
+
+.podiumCard.silver {
+    background: linear-gradient(135deg, rgba(192, 192, 192, 0.15), rgba(169, 169, 169, 0.1));
+    border-color: rgba(192, 192, 192, 0.3);
+    order: 0;
+    padding-bottom: 2rem;
+}
+
+.podiumCard.bronze {
+    background: linear-gradient(135deg, rgba(205, 127, 50, 0.15), rgba(184, 115, 51, 0.1));
+    border-color: rgba(205, 127, 50, 0.3);
+    order: 2;
+    padding-bottom: 1.5rem;
+}
+
+.podiumRank {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.podiumAvatar {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--primary-500), var(--purple-500));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border: 3px solid var(--bg-primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.gold .podiumAvatar {
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+.silver .podiumAvatar {
+    border-color: rgba(192, 192, 192, 0.5);
+}
+
+.bronze .podiumAvatar {
+    border-color: rgba(205, 127, 50, 0.5);
+}
+
+.podiumAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.podiumName {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.podiumRole {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-bottom: 1rem;
+}
+
+.podiumStats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.podiumPoints {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-400);
+}
+
+.podiumLevel {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+.podiumMeta {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+/* Table */
+.tableWrapper {
+    overflow-x: auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary);
+    border-bottom: 1px solid var(--border-secondary);
+}
+
+.table td {
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border-secondary);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.table tbody tr:hover {
+    background: var(--bg-tertiary);
+}
+
+.table tr.gold {
+    background: rgba(255, 215, 0, 0.05);
+}
+
+.table tr.silver {
+    background: rgba(192, 192, 192, 0.05);
+}
+
+.table tr.bronze {
+    background: rgba(205, 127, 50, 0.05);
+}
+
+.rankCell {
+    width: 60px;
+}
+
+.rankBadge {
+    font-size: 1.25rem;
+}
+
+.userCell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.userAvatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--primary-500), var(--purple-500));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    overflow: hidden;
+}
+
+.userAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.userName {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.roleCell {
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+}
+
+.levelBadge {
+    display: inline-flex;
+    padding: 0.25rem 0.5rem;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.15));
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-400);
+}
+
+.streakBadge {
+    display: inline-flex;
+    padding: 0.25rem 0.5rem;
+    background: rgba(245, 158, 11, 0.15);
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    color: var(--warning-500);
+}
+
+.noStreak {
+    color: var(--text-tertiary);
+}
+
+.badgeCount {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+.pointsCell {
+    text-align: right;
+}
+
+.points {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary-400);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .podium {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .podiumCard {
+        order: unset !important;
+        padding-bottom: 1.5rem !important;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .table th:nth-child(3),
+    .table td:nth-child(3),
+    .table th:nth-child(5),
+    .table td:nth-child(5) {
+        display: none;
+    }
+}
